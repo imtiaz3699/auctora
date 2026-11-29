@@ -1,0 +1,39 @@
+import Cookies from "js-cookie";
+import { getRefreshedToken } from "../auth/authSlice";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URI;
+
+
+
+
+
+export async function apiFetch(
+  endpoint: string,
+  options: RequestInit = {},
+  retry = true,
+): Promise<Response> {
+  const accessToken = Cookies.get("accessToken");
+  console.log(accessToken,'hfalsdjfhalskjd')
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(accessToken && {
+        Authorization: `Bearer ${accessToken}`,
+      }),
+    },
+  });
+  console.log(response?.status,'fasdlfjhasldkfjhasldkjfsa')
+
+  if (response.status === 401 && retry) {
+    console.log('refreshTokenRequest',10)
+    const newAccessToken = await getRefreshedToken();
+      console.log(newAccessToken,'fasdlhfjshadlkfjshdanew')
+    if (!newAccessToken) {
+      throw new Error("Session expired. Please login again.");
+    }
+
+    return apiFetch(endpoint, options, false);
+  }
+  return response;
+}

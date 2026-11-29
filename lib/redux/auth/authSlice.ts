@@ -1,0 +1,120 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import Cookies from "js-cookie";
+import { apiFetch } from "../api/apiFetch";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URI;
+
+/**
+ * @typedef {Object} LoginResponse
+ * @property {string} token
+ * @property {Object} user
+ */
+
+/**
+ * @typedef {string} RejectValue
+ */
+export const loginUser = createAsyncThunk(
+  "auth/loginUser",
+  async (credentials, { rejectWithValue }) => {
+    try {
+      // const response = await fetch(`${API_URL}/api/v1/users/login`, {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json",
+      //   },
+      //   body: JSON.stringify(credentials),
+      // });
+      const response = await apiFetch(`/api/v1/users/login`,null, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        return rejectWithValue(data.message || "Login failed.");
+      }
+      Cookies.set("accessToken", data.data.accessToken, {
+        expires: 7,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+      });
+      return data.data;
+    } catch (e) {
+      return rejectWithValue("Something went wrong.");
+    }
+  },
+);
+
+export const getRefreshedToken = createAsyncThunk<
+  string,
+  void,
+  { rejectValue: string }
+>("auth/get-refreshed-token", async (_, { rejectWithValue }) => {
+  try {
+    const response = await fetch(
+      `${API_URL}/api/v1/users/get-refreshed-access-token`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+    console.log(response, "fewtchRequestCAlled");
+    const data = await response.json();
+    if (!response.ok) {
+      return rejectWithValue(data.message || "Unable to refresh Token");
+    }
+    return data.data.accessToken;
+  } catch (e) {
+    return rejectWithValue("Something went wrong.");
+    console.log(e);
+  }
+});
+
+const initialState = {
+  user: null,
+  token: Cookies.get("accessToken") || null,
+  isAuthenticated: !!Cookies.get("accessToken"),
+  loading: false,
+  error: "",
+};
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    logout: (state) => {
+      Cookies.remove("accessToken");
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+      state.error = "";
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loginUser.pending, (state) => {
+        state.loading = true;
+        state.error = "";
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.accessToken;
+        state.isAuthenticated = true;
+        state.error = "";
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Login failed";
+      });
+  },
+});
+
+export const { logout } = authSlice.actions;
+
+export default authSlice.reducer;
