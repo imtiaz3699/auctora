@@ -9,24 +9,19 @@ import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import AuthShell from "@/components/AuthShell";
 export default function LoginPage() {
   const dispatch = useAppDispatch();
-
-
-  const { loading, error,token,user } = useAppSelector((state) => state.auth)
-  console.log(token,user,'falsdjfhlasdjfhlakjsdfhlkajshd')
-    const router = useRouter();
+  const router = useRouter();
   const onFinish = async (values: any) => {
     try {
       const res = await dispatch(
         loginUser({ ...values, appName: 'auction' }))
         .unwrap();
-       if (res.success) {
+      if (res) {
         toast.success("Login successfull.")
+        router.push("/")
       }
     } catch (e: any) {
       toast.error(e)
-      console.log(e, 'fasdlfjhalsdkjfhlasjkdfksd');
     }
-
   };
   return (
     <AuthShell

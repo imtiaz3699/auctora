@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { Button, Checkbox, Form, Input } from "antd";
 import { LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
 import AuthShell from "@/components/AuthShell";
+import { signupUser } from "@/lib/redux/auth/authSlice";
 
 export default function SignupPage() {
   const router = useRouter();
   const onFinish = (values: unknown) => {
-    console.log(values); // TODO: call your signup API
-    router.push("/dashboard");
+    console.log(values,'valueslfhasldfjhdsa'); 
+    // signupUser()
+    // router.push("/dashboard");
   };
   return (
     <AuthShell
