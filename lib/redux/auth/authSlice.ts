@@ -14,27 +14,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URI;
  * @typedef {string} RejectValue
  */
 
-export const signupUser = async (data:any): Promise<string> => {
-  try {
-    const response = await fetch("/api/v1/users/signup", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
 
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.message || "Signup failed.");
-    }
-
-    return result.message || "Signup successful.";
-  } catch (e) {
-    throw new Error(e instanceof Error ? e.message : "Something went wrong.");
-  }
-};
 
 export const loginUser = createAsyncThunk(
   "auth/loginUser",

@@ -4,14 +4,45 @@ import { useRouter } from "next/navigation";
 import { Button, Checkbox, Form, Input } from "antd";
 import { LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
 import AuthShell from "@/components/AuthShell";
-import { signupUser } from "@/lib/redux/auth/authSlice";
-
+import { toast } from "@/lib/toast";
+import { API_URL } from "@/lib/config";
+type Form = {
+  firstName: string,
+  lastName: string,
+  email: string,
+  password: string,
+  confirm: string,
+}
 export default function SignupPage() {
   const router = useRouter();
-  const onFinish = (values: unknown) => {
-    console.log(values,'valueslfhasldfjhdsa'); 
-    // signupUser()
-    // router.push("/dashboard");
+  const onFinish = async (values: Form) => {
+    try {
+      const payload = {
+        fullName: values.firstName + "" + values.lastName,
+        email:values.email,
+        password:values.confirm,
+        appName:'auction'
+      }
+      const response = await fetch(`${API_URL}/api/v1/users/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Signup failed.");
+      }
+      router.push("/dashboard");
+      toast.success("Signup Successfull.")
+      return result.message || "Signup successful.";
+    } catch (e:any) {
+      toast.error(e.message)
+      throw new Error(e instanceof Error ? e.message : "Something went wrong.");
+    }
+
+
   };
   return (
     <AuthShell
