@@ -34,7 +34,7 @@ export default function SignupPage() {
       if (!response.ok) {
         throw new Error(result.message || "Signup failed.");
       }
-      router.push("/dashboard");
+      router.push("/");
       toast.success("Signup Successfull.")
       return result.message || "Signup successful.";
     } catch (e:any) {

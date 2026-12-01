@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Logo from "./Logo";
 
-export default function AuthShell({ title, subtitle, children, footer }: {
-  title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode;
+export default function AuthShell({ title, subtitle, children, footer, isDashboard }: {
+  title: string; subtitle: string; children: React.ReactNode; footer: React.ReactNode; isDashboard?: boolean;
 }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -22,7 +22,9 @@ export default function AuthShell({ title, subtitle, children, footer }: {
           <p className="mb-8 mt-2 text-ink-body">{subtitle}</p>
           {children}
           <div className="mt-6 text-center text-sm text-ink-body">{footer}</div>
-          <div className="mt-8 text-center text-xs"><Link href="/">Back to home</Link></div>
+          {
+            !isDashboard && <div className="mt-8 text-center text-xs"><Link href="/">Back to home</Link></div>
+          }
         </div>
       </main>
     </div>
