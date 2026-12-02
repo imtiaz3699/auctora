@@ -11,7 +11,7 @@ import AuthShell from "@/components/AuthShell";
 import { useAppDispatch } from "@/lib/redux/hooks";
 function DashboardLogin() {
   const dispatch = useAppDispatch();
-
+  const auth = useDashboardSelector((state)=> state.auth)
   const router = useRouter();
   const onFinish = async (values: any) => {
     try {

@@ -13,7 +13,7 @@ export async function apiFetch(
   retry = true,
 ): Promise<Response> {
   const accessToken = Cookies.get("accessToken");
-  console.log(accessToken,'hfalsdjfhalskjd')
+  
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     headers: {
@@ -35,5 +35,33 @@ export async function apiFetch(
 
     return apiFetch(endpoint, options, false);
   }
+  return response;
+}
+export async function apiFetchDashboard(
+  endpoint: string,
+  options: RequestInit = {},
+  retry = true,
+): Promise<Response> {
+  const accessToken = Cookies.get("dashboardAccessToken");
+  
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(accessToken && {
+        Authorization: `Bearer ${accessToken}`,
+      }),
+    },
+  });
+
+
+  // if (response.status === 401 && retry) {
+  //   const newAccessToken = await getRefreshedToken();
+  //   // if (!newAccessToken) {
+  //   //   throw new Error("Session expired. Please login again.");
+  //   // }
+
+  // // return apiFetch(endpoint, options, false);
+  // }
   return response;
 }

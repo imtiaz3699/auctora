@@ -28,7 +28,7 @@ function DashboardSidebar({ collapsed, setCollapsed }: { collapsed: boolean, set
         },
         {
             type: "group" as const, label: "Administration", children: [
-                { key: "/dashboard/users", icon: <TeamOutlined />, label: <Link href="/dashboard/users">User management</Link> },
+                { key: "/dashboard/user-management", icon: <TeamOutlined />, label: <Link href="/dashboard/users">User management</Link> },
                 { key: "/dashboard/reports", icon: <FileTextOutlined />, label: <Link href="/dashboard/reports">Reports</Link> },
                 { key: "/dashboard/notifications", icon: <BellOutlined />, label: <Link href="/dashboard/notifications">Notifications</Link> },
                 { key: "/dashboard/settings", icon: <SettingOutlined />, label: <Link href="/dashboard/settings">Settings</Link> },
