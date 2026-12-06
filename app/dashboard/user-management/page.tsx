@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import {  Form, Modal } from "antd";
+import { Form, Modal } from "antd";
 import AddUpdateUser from "@/components/Dashboard/Modals/AddUpdateUser";
 import UserManagementTable from "@/components/Dashboard/Tables/UserManagementTable";
 import DashboardHeader from "@/components/Dashboard/DashboardHeader";
@@ -22,12 +22,7 @@ export default function UsersPage() {
     () => users?.filter((u: User) => (!status || u.status === status) && `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase())),
     [users, q, status],
   );
-
   const setUserStatus = (key: string, s: User["status"]) => setUsers((p) => p.map((u) => (u.key === key ? { ...u, status: s } : u)));
-
-
-
-
   const fetchUsers = async () => {
     try {
       const params = new URLSearchParams();
@@ -42,9 +37,7 @@ export default function UsersPage() {
         `/api/v1/dashboard/user-management/get-all-users?${params.toString()}`,
         {}
       );
-
       const result = await res.json();
-      console.log(result, 'fasdlfjashdlfjashdlfkj')
       setTotalUsers(result?.pagination?.totalUsers || 0)
       const formattedUsers: User[] = result?.data?.map((element: any) => ({
         key: element._id,
@@ -54,7 +47,6 @@ export default function UsersPage() {
         status: element.status || "N/A",
         joined: new Date(element.createdAt).toLocaleDateString(),
       }));
-
       setUsers(formattedUsers);
 
     } catch (e) {
