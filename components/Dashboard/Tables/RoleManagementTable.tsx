@@ -6,7 +6,8 @@ import type { ColumnsType } from "antd/es/table";
 import { Role } from '@/types/Dashboard/types';
 import StatusTag from "@/components/StatusTag";
 import { EditOutlined, DeleteOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
-function RoleManagementTable() {
+function RoleManagementTable({page,limit,open,setOpen,setPage,setLimit,totalRole}:
+    {page:number,limit:number,open:boolean,setOpen:(d:boolean)=> void;setPage:(d:number)=> void;setLimit:(d:number)=> void;totalRole:number}) {
   const roleColor = { Admin: "#7046A3", Seller: "#A77D37", Bidder: "#315EAD" };
     const columns: ColumnsType<Role> = [
         {
@@ -21,29 +22,29 @@ function RoleManagementTable() {
         { title: "Role", dataIndex: "role", responsive: ["sm"], render: (r: Role["role"]) => <Tag color={roleColor[r]} bordered={false}>{r}</Tag> },
         { title: "Status", dataIndex: "status", render: (s) => <StatusTag status={s} /> },
         { title: "Joined", dataIndex: "joined", responsive: ["lg"], sorter: (a, b) => a.joined.localeCompare(b.joined) },
-        {
-            title: "", key: "actions", align: "right",
-            render: (_, u) => (
-                <Dropdown trigger={["click"]} menu={{
-                    items: [
-                        { key: "edit", icon: <EditOutlined />, label: "Edit user" },
-                        {
-                            key: "toggle", icon: <StopOutlined />, label: u.status === "Suspended" ? "Reactivate" : "Suspend",
-                            onClick: () => setUserStatus(u.key, u.status === "Suspended" ? "Active" : "Suspended")
-                        },
-                        {
-                            key: "delete", icon: <DeleteOutlined />, danger: true, label: "Delete",
-                            onClick: () => Modal.confirm({
-                                title: `Delete ${u.name}?`, content: "This cannot be undone.", okText: "Delete user", okButtonProps: { danger: true },
-                                onOk: () => setUsers((p: any) => p.filter((x: any) => x.key !== u.key))
-                            })
-                        },
-                    ],
-                }}>
-                    <Button type="text" icon={<MoreOutlined />} aria-label="User actions" />
-                </Dropdown>
-            ),
-        },
+        // {
+        //     title: "", key: "actions", align: "right",
+        //     render: (_, u) => (
+        //         <Dropdown trigger={["click"]} menu={{
+        //             items: [
+        //                 { key: "edit", icon: <EditOutlined />, label: "Edit user" },
+        //                 {
+        //                     key: "toggle", icon: <StopOutlined />, label: u.status === "Suspended" ? "Reactivate" : "Suspend",
+        //                     onClick: () => setUserStatus(u.key, u.status === "Suspended" ? "Active" : "Suspended")
+        //                 },
+        //                 {
+        //                     key: "delete", icon: <DeleteOutlined />, danger: true, label: "Delete",
+        //                     onClick: () => Modal.confirm({
+        //                         title: `Delete ${u.name}?`, content: "This cannot be undone.", okText: "Delete user", okButtonProps: { danger: true },
+        //                         onOk: () => setUsers((p: any) => p.filter((x: any) => x.key !== u.key))
+        //                     })
+        //                 },
+        //             ],
+        //         }}>
+        //             <Button type="text" icon={<MoreOutlined />} aria-label="User actions" />
+        //         </Dropdown>
+        //     ),
+        // },
     ];
     return (
         <Card>
