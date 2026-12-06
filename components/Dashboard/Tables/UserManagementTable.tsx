@@ -5,11 +5,11 @@ import { Avatar, Button, Dropdown, Form, Modal, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { EditOutlined, DeleteOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
 import StatusTag from "@/components/StatusTag";
-import { User } from "@/types/Dashboard/UserManagement"
+import { User } from "@/types/Dashboard/types"
 function UserManagementTable(
-    { status, setStatus, data, q, setQ, setUserStatus, users, setUsers }
+    { setLimit, setPage, totalUsers, limit, page, status, setStatus, data, q, setQ, setUserStatus, users, setUsers }
         :
-        { users: any, setUsers: any, setUserStatus: any, status: any, setStatus: any, data: any, q: string, setQ: (d: string) => void; }
+        { setLimit: (d: number) => void; setPage: (d: number) => void; totalUsers: number, page: number, limit: number, users: any, setUsers: any, setUserStatus: any, status: any, setStatus: any, data: any, q: string, setQ: (d: string) => void; }
 ) {
     const roleColor = { Admin: "#7046A3", Seller: "#A77D37", Bidder: "#315EAD" };
     const columns: ColumnsType<User> = [
@@ -57,11 +57,19 @@ function UserManagementTable(
                     options={["Active", "Pending", "Suspended"].map((v) => ({ value: v, label: v }))} />
             </div>
             <Table
-
                 columns={columns}
                 dataSource={data}
                 scroll={{ x: 520 }}
-                pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                pagination={{
+                    current: page,
+                    pageSize: limit,
+                    total: totalUsers,
+                    showSizeChanger: true,
+                    onChange: (newPage, newPageSize) => {
+                        setPage(newPage);
+                        setLimit(newPageSize);
+                    },
+                }}
                 locale={{ emptyText: "No users match your filters. Clear the search to see everyone." }} />
         </Card>
     )

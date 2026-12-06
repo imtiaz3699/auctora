@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
     BellOutlined, DashboardOutlined, DollarOutlined, FileTextOutlined, HeartOutlined,
     SettingOutlined, ShopOutlined, TagsOutlined, TeamOutlined, ThunderboltOutlined,
-    CustomerServiceOutlined, ShoppingOutlined, SwapOutlined,
+    CustomerServiceOutlined, ShoppingOutlined, SwapOutlined ,UserSwitchOutlined 
 } from "@ant-design/icons";
 function DashboardSidebar({ collapsed, setCollapsed }: { collapsed: boolean, setCollapsed: any }) {
     const items = [
@@ -28,15 +28,40 @@ function DashboardSidebar({ collapsed, setCollapsed }: { collapsed: boolean, set
         },
         {
             type: "group" as const, label: "Administration", children: [
-                { key: "/dashboard/user-management", icon: <TeamOutlined />, label: <Link href="/dashboard/users">User management</Link> },
-                { key: "/dashboard/reports", icon: <FileTextOutlined />, label: <Link href="/dashboard/reports">Reports</Link> },
-                { key: "/dashboard/notifications", icon: <BellOutlined />, label: <Link href="/dashboard/notifications">Notifications</Link> },
-                { key: "/dashboard/settings", icon: <SettingOutlined />, label: <Link href="/dashboard/settings">Settings</Link> },
-                { key: "/dashboard/support", icon: <CustomerServiceOutlined />, label: <Link href="/dashboard/support">Support</Link> },
+                {
+                    key: "/dashboard/user-management",
+                    icon: <TeamOutlined />,
+                    label: <Link href="/dashboard/user-management">User management</Link>
+                },
+                {
+                    key: "/dashboard/role-management",
+                    icon: <UserSwitchOutlined />,
+                    label: <Link href="/dashboard/role-management">Role management</Link>
+                },
+                {
+                    key: "/dashboard/reports",
+                    icon: <FileTextOutlined />,
+                    label: <Link href="/dashboard/reports">Reports</Link>
+                },
+                {
+                    key: "/dashboard/notifications",
+                    icon: <BellOutlined />,
+                    label: <Link href="/dashboard/notifications">Notifications</Link>
+                },
+                {
+                    key: "/dashboard/settings",
+                    icon: <SettingOutlined />,
+                    label: <Link href="/dashboard/settings">Settings</Link>
+                },
+                {
+                    key: "/dashboard/support",
+                    icon: <CustomerServiceOutlined />,
+                    label: <Link href="/dashboard/support">Support</Link>
+                },
             ],
         },
     ];
-    const { Sider, Header, Content } = Layout;
+    const { Sider } = Layout;
     const pathname = usePathname();
     return (
         <Sider

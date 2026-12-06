@@ -1,69 +1,98 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Avatar, Button, Dropdown, Form, Modal, Tag } from "antd";
-import type { ColumnsType } from "antd/es/table";
-import { EditOutlined, DeleteOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
-import StatusTag from "@/components/StatusTag";
+import {  Form, Modal } from "antd";
 import AddUpdateUser from "@/components/Dashboard/Modals/AddUpdateUser";
 import UserManagementTable from "@/components/Dashboard/Tables/UserManagementTable";
 import DashboardHeader from "@/components/Dashboard/DashboardHeader";
 import { apiFetchDashboard } from "@/lib/redux/api/apiFetch";
-import { User } from "@/types/Dashboard/UserManagement";
-
-const seed: User[] = [
-  { key: "1", name: "Amina Rashid", email: "amina@example.com", role: "Seller", status: "Active", joined: "2026-01-12" },
-  { key: "2", name: "Daniel Okoye", email: "daniel@example.com", role: "Bidder", status: "Active", joined: "2026-02-03" },
-  { key: "3", name: "Sara Malik", email: "sara@example.com", role: "Admin", status: "Active", joined: "2025-11-20" },
-  { key: "4", name: "Tom Becker", email: "tom@example.com", role: "Bidder", status: "Pending", joined: "2026-10-30" },
-  { key: "5", name: "Lina Haddad", email: "lina@example.com", role: "Seller", status: "Suspended", joined: "2026-03-18" },
-];
+import { User } from "@/types/Dashboard/types";
 
 
 
 export default function UsersPage() {
-  const [users, setUsers] = useState(seed);
+  const [users, setUsers] = useState<User[]>([]);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<string>();
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
-
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalUsers, setTotalUsers] = useState(10);
   const data = useMemo(
-    () => users.filter((u) => (!status || u.status === status) && `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase())),
+    () => users?.filter((u: User) => (!status || u.status === status) && `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase())),
     [users, q, status],
   );
 
   const setUserStatus = (key: string, s: User["status"]) => setUsers((p) => p.map((u) => (u.key === key ? { ...u, status: s } : u)));
 
-  
+
+
 
   const fetchUsers = async () => {
     try {
-      const res = await apiFetchDashboard("/api/v1/dashboard/user-management/get-all-users",{});
-      const data = await res.json()
-      console.log(data?.data,'fetchUsersFinally');
-      // data?.data?.map((element)=> {
-      //   setUsers([element])
-      // })
-    }catch (e) {
+      const params = new URLSearchParams();
+
+      if (q) params.append("fullName", q);
+      if (status) params.append("status", status);
+
+      params.append("page", String(page));
+      params.append("limit", String(limit));
+
+      const res = await apiFetchDashboard(
+        `/api/v1/dashboard/user-management/get-all-users?${params.toString()}`,
+        {}
+      );
+
+      const result = await res.json();
+      console.log(result, 'fasdlfjashdlfjashdlfkj')
+      setTotalUsers(result?.pagination?.totalUsers || 0)
+      const formattedUsers: User[] = result?.data?.map((element: any) => ({
+        key: element._id,
+        name: element.fullName,
+        email: element.email,
+        role: element.role || "N/A",
+        status: element.status || "N/A",
+        joined: new Date(element.createdAt).toLocaleDateString(),
+      }));
+
+      setUsers(formattedUsers);
+
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const fetchRoles = async () => {
+    try {
+      const res = await apiFetchDashboard("/api/v1/role/get-all-roles", {})
+      console.log(res, 'fasdlfjashdlfjashdlkfjh')
+    } catch (e: any) {
       console.log(e);
     }
   }
-  useEffect(()=> {
+
+  useEffect(() => {
     fetchUsers();
-  },[])
+    fetchRoles();
+  }, [q, status, page, limit])
 
   return (
     <div className="mx-auto max-w-7xl">
       <DashboardHeader setOpen={setOpen} />
       <UserManagementTable
-        setUserStatus = {setUserStatus}
+        setPage={setPage}
+        setLimit={setLimit}
+        totalUsers={totalUsers}
+        page={page}
+        setUserStatus={setUserStatus}
         status={status}
-        users = {users}
-        setUsers = {setUsers}
+        users={users}
+        setUsers={setUsers}
         setStatus={setStatus}
         data={data}
         q={q}
         setQ={setQ}
+        limit={limit}
       />
       <Modal
         title="Add user"

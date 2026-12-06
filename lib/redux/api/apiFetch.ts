@@ -53,15 +53,5 @@ export async function apiFetchDashboard(
       }),
     },
   });
-
-
-  // if (response.status === 401 && retry) {
-  //   const newAccessToken = await getRefreshedToken();
-  //   // if (!newAccessToken) {
-  //   //   throw new Error("Session expired. Please login again.");
-  //   // }
-
-  // // return apiFetch(endpoint, options, false);
-  // }
   return response;
 }
