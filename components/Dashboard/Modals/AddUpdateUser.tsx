@@ -1,18 +1,103 @@
-import React from 'react'
-import { Avatar, Button, Card, Dropdown, Form, Input, Modal, Select, Table, Tag, message } from "antd";
+import { useFormik } from 'formik'
+import * as Yup from "yup"
+import React, { useEffect, useState } from 'react'
+import { Form, Input, Modal, Select, message } from "antd";
+import { apiFetchDashboard } from '@/lib/redux/api/apiFetch';
+import { API_URL } from '@/lib/config';
 function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form: any, setOpen: any, setUsers: any }) {
+    const [roles, setRoles] = useState<any>([]);
+    const formik = useFormik({
+        initialValues: {
+            fullName: "",
+            email: "",
+            password: "",
+            roleId: "",
+            appName: "auctionDashboard",
+        },
+        validationSchema: Yup.object({
+            fullName: Yup.string().required("Enter a name."),
+            email: Yup.string().email("Enter a valid email.").required("Email is required."),
+            password: Yup.string(),
+            roleId: Yup.string()
+        }),
+        onSubmit: async (values, { resetForm }) => {
+            console.log(values, 'formikValues')
+        }
+    })
+    const fetchRoles = async () => {
+        try {
+            const res = await apiFetchDashboard(`/api/v1/role/get-all-auction-dashboard-roles`, {})
+            const result = await res.json();
+            setRoles(result?.data ?? []);
+            console.log(result, 'fasdlfkjhasldjfhasdRes')
+        } catch (e) {
+            console.log(e);
+        }
+    }
+    useEffect(() => {
+        fetchRoles();
+    }, [])
     return (
-        <Form form={form} layout="vertical" requiredMark={false} className="!mt-4"
-            onFinish={(v) => {
-                setUsers((p: any) => [{ key: String(Date.now()), ...v, status: "Pending", joined: new Date().toISOString().slice(0, 10) }, ...p]);
-                form.resetFields(); setOpen(false); message.success("User added");
-            }}>
-            <Form.Item name="name" label="Full name" rules={[{ required: true, message: "Enter a name" }]}><Input /></Form.Item>
-            <Form.Item name="email" label="Email" rules={[{ required: true, type: "email", message: "Enter a valid email" }]}><Input /></Form.Item>
-            <Form.Item name="role" label="Role" initialValue="Bidder">
-                <Select options={["Bidder", "Seller", "Admin"].map((v) => ({ value: v, label: v }))} />
-            </Form.Item>
-        </Form>
+        <Modal
+            title="Add User"
+            open={open}
+            okText="Add User"
+            onCancel={() => setOpen(false)}
+            onOk={() => formik.handleSubmit()}
+            destroyOnHidden
+        >
+            <Form
+                form={form}
+                layout="vertical"
+                requiredMark={false}
+                className="!mt-4"
+                onFinish={() => {
+                    formik.handleSubmit()
+                }}>
+                <Form.Item
+                    name="fullName"
+                    label="Full name"
+                    validateStatus={
+                        formik.touched.fullName && formik.errors.fullName ? "error" : ""
+                    }
+                    help={formik.touched.fullName && formik.errors.fullName}
+                >
+                    <Input
+                        name="fullName"
+                        value={formik.values.fullName}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur} />
+                </Form.Item>
+                <Form.Item name="email" label="Email"
+                    validateStatus={formik.touched.email && formik.errors.email ? "error" : ""}
+                    help={formik.touched.email && formik.errors.email}>
+                    <Input
+                        name="email"
+                        value={formik.values.email}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur} />
+                </Form.Item>
+                <Form.Item name="password" label="Password"
+                    validateStatus={formik.touched.password && formik.errors.password ? "error" : ""}
+                    help={formik.touched.password && formik.errors.password}>
+                    <Input
+                        name="password"
+                        value={formik.values.password}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur} />
+                </Form.Item>
+                <Form.Item name="role" label="Role"
+                    validateStatus={formik.touched.roleId && formik.errors.roleId ? "error" : ""}
+                    help={formik.touched.roleId && formik.errors.roleId}
+                >
+                    <Select
+                        value={formik.values.roleId}
+                        onChange={(value) => formik.setFieldValue("roleId", value)}
+                        onBlur={() => formik.setFieldTouched("roleId", true)}
+                        options={roles?.map((v: any) => ({ value: v?._id, label: v?.name }))} />
+                </Form.Item>
+            </Form>
+        </Modal>
     )
 }
 

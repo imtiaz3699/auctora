@@ -86,19 +86,13 @@ export default function UsersPage() {
         setQ={setQ}
         limit={limit}
       />
-      <Modal
-        title="Add user"
+
+      <AddUpdateUser
+        form={form}
         open={open}
-        okText="Add user"
-        onCancel={() => setOpen(false)}
-        onOk={() => form.submit()} destroyOnClose>
-        <AddUpdateUser
-          form={form}
-          open={open}
-          setOpen={setOpen}
-          setUsers={setUsers}
-        />
-      </Modal>
+        setOpen={setOpen}
+        setUsers={setUsers}
+      />
     </div>
   );
 }

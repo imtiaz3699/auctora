@@ -69,9 +69,6 @@ function RoleManagement() {
                     }
                 );
             }
-
-
-
             const result = await response.json();
 
             if (!response.ok) {
