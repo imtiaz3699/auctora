@@ -1,11 +1,9 @@
 import React from 'react'
-import { Card, Input, Select, Table, } from "antd";
-import { SearchOutlined, } from "@ant-design/icons";
+import { Card,  Table, } from "antd";
 import { Avatar, Button, Dropdown, Form, Modal, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { Role } from '@/types/Dashboard/types';
-import StatusTag from "@/components/StatusTag";
-import { EditOutlined, DeleteOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined, MoreOutlined } from "@ant-design/icons";
 function RoleManagementTable({ handleDelete, handleEdit, data, page, limit, open, setOpen, setPage, setLimit, totalRole, q, setQ }:
     { handleDelete: (d: string) => void; handleEdit: (d: any) => void; data: any, q: string, setQ: (d: string) => void; page: number, limit: number, open: boolean, setOpen: (d: boolean) => void; setPage: (d: number) => void; setLimit: (d: number) => void; totalRole: number }) {
 
@@ -64,11 +62,6 @@ function RoleManagementTable({ handleDelete, handleEdit, data, page, limit, open
     ];
     return (
         <Card>
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-                <Input allowClear prefix={<SearchOutlined />} placeholder="Search by name or email" value={q} onChange={(e) => setQ(e.target.value)} className="sm:max-w-xs" />
-                {/* <Select allowClear placeholder="All statuses" value={status} onChange={setStatus} className="sm:w-44"
-                    options={["Active", "Pending", "Suspended"].map((v) => ({ value: v, label: v }))} /> */}
-            </div>
             <Table
                 columns={columns}
                 dataSource={data}

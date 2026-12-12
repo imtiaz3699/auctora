@@ -7,9 +7,9 @@ import { EditOutlined, DeleteOutlined, MoreOutlined, StopOutlined } from "@ant-d
 import StatusTag from "@/components/StatusTag";
 import { User } from "@/types/Dashboard/types"
 function UserManagementTable(
-    { setLimit, setPage, totalUsers, limit, page, status, setStatus, data, q, setQ, setUserStatus, users, setUsers }
+    { edit, setEdit, setLimit, setPage, totalUsers, limit, page, status, setStatus, data, q, setQ, setUserStatus, users, setUsers }
         :
-        { setLimit: (d: number) => void; setPage: (d: number) => void; totalUsers: number, page: number, limit: number, users: any, setUsers: any, setUserStatus: any, status: any, setStatus: any, data: any, q: string, setQ: (d: string) => void; }
+        { edit: string, setEdit: (d: string) => void; setLimit: (d: number) => void; setPage: (d: number) => void; totalUsers: number, page: number, limit: number, users: any, setUsers: any, setUserStatus: any, status: any, setStatus: any, data: any, q: string, setQ: (d: string) => void; }
 ) {
     const roleColor = { Admin: "#7046A3", Seller: "#A77D37", Bidder: "#315EAD" };
     const columns: ColumnsType<User> = [
@@ -30,10 +30,14 @@ function UserManagementTable(
             render: (_, u) => (
                 <Dropdown trigger={["click"]} menu={{
                     items: [
-                        { key: "edit", icon: <EditOutlined />, label: "Edit user" },
+                        {
+                            key: "edit", icon: <EditOutlined />, label: "Edit user", onClick: ({ key }) => {
+                                alert(u?.key)
+                            }
+                        },
                         {
                             key: "toggle", icon: <StopOutlined />, label: u.status === "Suspended" ? "Reactivate" : "Suspend",
-                            onClick: () => setUserStatus(u.key, u.status === "Suspended" ? "Active" : "Suspended")
+                            onClick: () => setUserStatus(u.key, u?.status === true ? "Active" : "Suspended")
                         },
                         {
                             key: "delete", icon: <DeleteOutlined />, danger: true, label: "Delete",
@@ -49,12 +53,13 @@ function UserManagementTable(
             ),
         },
     ];
+    console.log(users, 'fasdlfjahsldfjlda')
     return (
         <Card>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row">
                 <Input allowClear prefix={<SearchOutlined />} placeholder="Search by name or email" value={q} onChange={(e) => setQ(e.target.value)} className="sm:max-w-xs" />
                 <Select allowClear placeholder="All statuses" value={status} onChange={setStatus} className="sm:w-44"
-                    options={["Active", "Pending", "Suspended"].map((v) => ({ value: v, label: v }))} />
+                    options={["Active", "Suspended"].map((v) => ({ value: v, label: v }))} />
             </div>
             <Table
                 columns={columns}

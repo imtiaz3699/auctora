@@ -12,12 +12,13 @@ import { User } from "@/types/Dashboard/types";
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState<string>();
+  const [status, setStatus] = useState(false);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [totalUsers, setTotalUsers] = useState(10);
+  const [isEdit,setIsEdit] = useState('');
   const data = useMemo(
     () => users?.filter((u: User) => (!status || u.status === status) && `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase())),
     [users, q, status],
@@ -26,13 +27,9 @@ export default function UsersPage() {
   const fetchUsers = async () => {
     try {
       const params = new URLSearchParams();
-
       if (q) params.append("fullName", q);
-      if (status) params.append("status", status);
-
       params.append("page", String(page));
       params.append("limit", String(limit));
-
       const res = await apiFetchDashboard(
         `/api/v1/dashboard/user-management/get-all-users?${params.toString()}`,
         {}
@@ -40,15 +37,14 @@ export default function UsersPage() {
       const result = await res.json();
       setTotalUsers(result?.pagination?.totalUsers || 0)
       const formattedUsers: User[] = result?.data?.map((element: any) => ({
-        key: element._id,
-        name: element.fullName,
+        key: element?._id,
+        name: element?.fullName,
         email: element.email,
-        role: element.role || "N/A",
-        status: element.status || "N/A",
-        joined: new Date(element.createdAt).toLocaleDateString(),
+        role: element?.roles?.name || "N/A",
+        status: element?.status || "N/A",
+        joined: new Date(element?.createdAt).toLocaleDateString(),
       }));
       setUsers(formattedUsers);
-
     } catch (e) {
       console.log(e);
     }
@@ -57,12 +53,13 @@ export default function UsersPage() {
   const fetchRoles = async () => {
     try {
       const res = await apiFetchDashboard("/api/v1/role/get-all-roles", {})
-      console.log(res, 'fasdlfjashdlfjashdlkfjh')
     } catch (e: any) {
       console.log(e);
     }
   }
+  const handleEdit = () => {
 
+  }
   useEffect(() => {
     fetchUsers();
     fetchRoles();
@@ -85,8 +82,9 @@ export default function UsersPage() {
         q={q}
         setQ={setQ}
         limit={limit}
+        edit = {isEdit}
+        setEdit = {setIsEdit}
       />
-
       <AddUpdateUser
         form={form}
         open={open}

@@ -3,8 +3,8 @@ export interface User {
   name: string;
   email: string;
   role: "Admin" | "Seller" | "Bidder";
-  status: "Active" | "Pending" | "Suspended";
-  joined: string
+  status: boolean;
+  joined: string;
 }
 export interface Role {
     _id: string;

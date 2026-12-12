@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { Form, Input, Modal, Select, message } from "antd";
 import { apiFetchDashboard } from '@/lib/redux/api/apiFetch';
 import { API_URL } from '@/lib/config';
+import { toast } from "@/lib/toast"
 function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form: any, setOpen: any, setUsers: any }) {
     const [roles, setRoles] = useState<any>([]);
     const formik = useFormik({
@@ -22,8 +23,37 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
         }),
         onSubmit: async (values, { resetForm }) => {
             console.log(values, 'formikValues')
+            const payload = {
+                ...values,
+                appName: "auctionDashboard"
+            }
+            try {
+                const res: any = await apiFetchDashboard("/api/v1/dashboard/user-management/create-user",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(payload),
+                    })
+                const result = await res.json();
+                
+                if (!res.ok) {
+                    throw {
+                        response: { data: result }
+                    }
+                }
+                if (result?.success) {
+                    toast.success("User added succcessfully.")
+                    resetForm();
+                }
+            } catch (e: any) {
+                console.log(e);
+                toast.error(e.response.data.message || "Something went wrong.")
+            }
         }
     })
+
     const fetchRoles = async () => {
         try {
             const res = await apiFetchDashboard(`/api/v1/role/get-all-auction-dashboard-roles`, {})

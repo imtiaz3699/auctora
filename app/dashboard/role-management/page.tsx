@@ -3,14 +3,11 @@ import DashboardHeader from '@/components/Dashboard/DashboardHeader'
 import AddUpdateRole from '@/components/Dashboard/Modals/AddUpdateRole';
 import RoleManagementTable from '@/components/Dashboard/Tables/RoleManagementTable';
 import { Modal } from 'antd';
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Form } from 'antd';
 import { Role } from '@/types/Dashboard/types';
 import { apiFetchDashboard } from '@/lib/redux/api/apiFetch';
 import { toast } from '@/lib/toast';
-import UsersPage from '../user-management/page';
-import DeleteModal from '@/components/Dashboard/Modals/DeleteModal';
-
 function RoleManagement() {
     const [open, setOpen] = useState(false);
     const [page, setPage] = useState(1);
@@ -27,8 +24,7 @@ function RoleManagement() {
             if (q) params.append("name", q);
             params.append("page", String(page));
             params.append("limit", String(limit));
-
-            const res = await apiFetchDashboard(`/api/v1/role/get-all-roles?${params.toString()}`, {})
+            const res = await apiFetchDashboard(`/api/v1/role/get-all-auction-dashboard-roles?${params.toString()}`, {})
             const result = await res.json();
             setRole(result?.data)
         } catch (e: any) {
@@ -143,6 +139,7 @@ function RoleManagement() {
     return (
         <div className="mx-auto max-w-7xl">
             <DashboardHeader
+
                 title="Role management"
                 description="Manage roles and permissions here."
                 setOpen={setOpen}
@@ -162,24 +159,15 @@ function RoleManagement() {
                 handleEdit={handleEdit}
                 handleDelete={handleDelete}
             />
-            <Modal
-                title={`${isEdit ? "Update Role" : "Add Role"} `}
+            <AddUpdateRole
+                handleCancel={handleCancel}
+                edit={isEdit}
+                form={form}
                 open={open}
-                okText={`${isEdit} ? "Update Role" : Add Role`}
-                onCancel={() => { form.submit();}}
-                onOk={() => form.submit()}
-                destroyOnClose
-            >
-                <AddUpdateRole
-                    handleCancel={handleCancel}
-                    edit={isEdit}
-                    form={form}
-                    open={open}
-                    setOpen={setOpen}
-                    setRole={setRole}
-                    onFinish={onFinish}
-                />
-            </Modal>
+                setOpen={setOpen}
+                setRole={setRole}
+                onFinish={onFinish}
+            />
         </div>
     )
 }
