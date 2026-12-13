@@ -5,12 +5,34 @@ export interface User {
   role: "Admin" | "Seller" | "Bidder";
   status: boolean;
   joined: string;
+  roleId: string;
 }
 export interface Role {
-    _id: string;
-    name: string;
-    appName: string;
-    permissions: string[];
-    createdAt: string;
-    updatedAt: string;
+  _id: string;
+  name: string;
+  appName: string;
+  permissions: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+export interface UserFilters {
+  name: string,
+  email: string
+}
+
+
+export interface Auction {
+  auctionNumber: string,
+  categoryId: null,
+  createdBy: string,
+  currency: string,
+  description: string,
+  endDate: string,
+  startDate: string,
+  status: string,
+  thumbnail: string,
+  title: string, 
+  _id: string,
+  category:string,
+  createdById:string
 }

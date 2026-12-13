@@ -5,11 +5,11 @@ import { Avatar, Button, Dropdown, Form, Modal, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { EditOutlined, DeleteOutlined, MoreOutlined, StopOutlined } from "@ant-design/icons";
 import StatusTag from "@/components/StatusTag";
-import { User } from "@/types/Dashboard/types"
+import { User, UserFilters } from "@/types/Dashboard/types"
 function UserManagementTable(
-    { edit, setEdit, setLimit, setPage, totalUsers, limit, page, status, setStatus, data, q, setQ, setUserStatus, users, setUsers }
+    { filter, setFilter, handleEdit, setLimit, setPage, totalUsers, limit, page, status, setStatus, setUserStatus, users, setUsers }
         :
-        { edit: string, setEdit: (d: string) => void; setLimit: (d: number) => void; setPage: (d: number) => void; totalUsers: number, page: number, limit: number, users: any, setUsers: any, setUserStatus: any, status: any, setStatus: any, data: any, q: string, setQ: (d: string) => void; }
+        { filter: UserFilters, setFilter: (d: UserFilters) => void; handleEdit: (d: {}) => void; setLimit: (d: number) => void; setPage: (d: number) => void; totalUsers: number, page: number, limit: number, users: any, setUsers: any, setUserStatus: any, status: any, setStatus: any }
 ) {
     const roleColor = { Admin: "#7046A3", Seller: "#A77D37", Bidder: "#315EAD" };
     const columns: ColumnsType<User> = [
@@ -32,11 +32,11 @@ function UserManagementTable(
                     items: [
                         {
                             key: "edit", icon: <EditOutlined />, label: "Edit user", onClick: ({ key }) => {
-                                alert(u?.key)
+                                handleEdit({ name: u.name, email: u.email, roleId: u.roleId, role: u.role, status: u.status, key: u.key, })
                             }
                         },
                         {
-                            key: "toggle", icon: <StopOutlined />, label: u.status === "Suspended" ? "Reactivate" : "Suspend",
+                            key: "toggle", icon: <StopOutlined />, label: u.status === true ? "Active" : "Suspended",
                             onClick: () => setUserStatus(u.key, u?.status === true ? "Active" : "Suspended")
                         },
                         {
@@ -57,13 +57,40 @@ function UserManagementTable(
     return (
         <Card>
             <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-                <Input allowClear prefix={<SearchOutlined />} placeholder="Search by name or email" value={q} onChange={(e) => setQ(e.target.value)} className="sm:max-w-xs" />
-                <Select allowClear placeholder="All statuses" value={status} onChange={setStatus} className="sm:w-44"
-                    options={["Active", "Suspended"].map((v) => ({ value: v, label: v }))} />
+                <Input
+                    allowClear
+                    prefix={<SearchOutlined />}
+                    placeholder="Search by name"
+                    value={filter?.name}
+                    onChange={(e) => setFilter({
+                        ...filter,
+                        name: e.target.value
+                    })}
+                    className="sm:max-w-xs" />
+                <Input
+                    allowClear
+                    prefix={<SearchOutlined />}
+                    placeholder="Search by email"
+                    value={filter?.email}
+                    onChange={(e) => setFilter({
+                        ...filter,
+                        email: e.target.value
+                    })}
+                    className="sm:max-w-xs" />
+                <Select
+                    allowClear
+                    placeholder="All statuses"
+                    value={status}
+                    onChange={setStatus}
+                    className="sm:w-44"
+                    options={[{ label: "Active", value: true },
+                    { label: "Suspended", value: false },
+                    { label: "All", value: null }].map((v) => ({ value: v.value, label: v.label }))}
+                />
             </div>
             <Table
                 columns={columns}
-                dataSource={data}
+                dataSource={users}
                 scroll={{ x: 520 }}
                 pagination={{
                     current: page,

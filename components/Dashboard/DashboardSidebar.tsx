@@ -13,7 +13,7 @@ function DashboardSidebar({ collapsed, setCollapsed }: { collapsed: boolean, set
         { key: "/dashboard", icon: <DashboardOutlined />, label: <Link href="/dashboard">Dashboard</Link> },
         {
             type: "group" as const, label: "Auctions", children: [
-                { key: "/dashboard/auctions", icon: <ThunderboltOutlined />, label: <Link href="/dashboard/auctions">All auctions</Link> },
+                { key: "/dashboard/auction-management", icon: <ThunderboltOutlined />, label: <Link href="/dashboard/auction-management">All auctions</Link> },
                 { key: "/dashboard/my-bids", icon: <SwapOutlined />, label: <Link href="/dashboard/my-bids">My bids</Link> },
                 { key: "/dashboard/watchlist", icon: <HeartOutlined />, label: <Link href="/dashboard/watchlist">Watchlist</Link> },
                 { key: "/dashboard/categories", icon: <TagsOutlined />, label: <Link href="/dashboard/categories">Categories</Link> },

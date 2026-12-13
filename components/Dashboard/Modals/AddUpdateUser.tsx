@@ -5,14 +5,16 @@ import { Form, Input, Modal, Select, message } from "antd";
 import { apiFetchDashboard } from '@/lib/redux/api/apiFetch';
 import { API_URL } from '@/lib/config';
 import { toast } from "@/lib/toast"
-function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form: any, setOpen: any, setUsers: any }) {
+import { User } from "@/types/Dashboard/types"
+
+function AddUpdateUser({ setIsEdit, isEdit, open, form, setOpen, setUsers }: { setIsEdit: (d: User) => void; isEdit: User | undefined, open: boolean, form: any, setOpen: any, setUsers: any }) {
     const [roles, setRoles] = useState<any>([]);
     const formik = useFormik({
         initialValues: {
-            fullName: "",
-            email: "",
+            fullName: isEdit?.name ? isEdit?.name : "",
+            email: isEdit?.email ? isEdit?.email : "",
             password: "",
-            roleId: "",
+            roleId: isEdit?.roleId ? isEdit?.roleId : "",
             appName: "auctionDashboard",
         },
         validationSchema: Yup.object({
@@ -28,16 +30,32 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
                 appName: "auctionDashboard"
             }
             try {
-                const res: any = await apiFetchDashboard("/api/v1/dashboard/user-management/create-user",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify(payload),
-                    })
+                let res;
+                if (isEdit?.key) {
+                    res = await apiFetchDashboard(
+                        `/api/v1/dashboard/user-management/update-user/${isEdit?.key}`,
+                        {
+                            method:"PUT",
+                            headers:{
+                                "Content-Type" : "application/json",
+                            },
+                            body:JSON.stringify(payload)
+                        }
+                    );
+                } else {
+                    res = await apiFetchDashboard("/api/v1/dashboard/user-management/create-user",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify(payload),
+                        })
+                }
+
+
                 const result = await res.json();
-                
+
                 if (!res.ok) {
                     throw {
                         response: { data: result }
@@ -46,10 +64,11 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
                 if (result?.success) {
                     toast.success("User added succcessfully.")
                     resetForm();
+                    setOpen(false);
                 }
             } catch (e: any) {
                 console.log(e);
-                toast.error(e.response.data.message || "Something went wrong.")
+                toast.error(e?.data.message || "Something went wrong.")
             }
         }
     })
@@ -67,17 +86,26 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
     useEffect(() => {
         fetchRoles();
     }, [])
+    useEffect(() => {
+        formik.setValues({
+            fullName: isEdit?.name || "",
+            email: isEdit?.email || "",
+            roleId: isEdit?.roleId || "",
+            password: "",
+            appName: "auctionDashboard"
+        })
+    }, [isEdit?.name])
+    console.log(isEdit, 'falsdjfhlasjkdf')
     return (
         <Modal
-            title="Add User"
+            title={`${isEdit?.name ? "Update User" : "Add User"}`}
             open={open}
-            okText="Add User"
-            onCancel={() => setOpen(false)}
+            okText={`${isEdit?.name ? "Update User" : "Add User"}`}
+            onCancel={() => { setOpen(false); setIsEdit({} as User) }}
             onOk={() => formik.handleSubmit()}
             destroyOnHidden
         >
             <Form
-                form={form}
                 layout="vertical"
                 requiredMark={false}
                 className="!mt-4"
@@ -85,7 +113,6 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
                     formik.handleSubmit()
                 }}>
                 <Form.Item
-                    name="fullName"
                     label="Full name"
                     validateStatus={
                         formik.touched.fullName && formik.errors.fullName ? "error" : ""
@@ -98,7 +125,7 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur} />
                 </Form.Item>
-                <Form.Item name="email" label="Email"
+                <Form.Item label="Email"
                     validateStatus={formik.touched.email && formik.errors.email ? "error" : ""}
                     help={formik.touched.email && formik.errors.email}>
                     <Input
@@ -107,7 +134,7 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur} />
                 </Form.Item>
-                <Form.Item name="password" label="Password"
+                <Form.Item label="Password"
                     validateStatus={formik.touched.password && formik.errors.password ? "error" : ""}
                     help={formik.touched.password && formik.errors.password}>
                     <Input
@@ -116,7 +143,7 @@ function AddUpdateUser({ open, form, setOpen, setUsers }: { open: boolean, form:
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur} />
                 </Form.Item>
-                <Form.Item name="role" label="Role"
+                <Form.Item label="Role"
                     validateStatus={formik.touched.roleId && formik.errors.roleId ? "error" : ""}
                     help={formik.touched.roleId && formik.errors.roleId}
                 >

@@ -1,42 +1,47 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { Form, Modal } from "antd";
+import { useEffect, useState } from "react";
+import { Form } from "antd";
 import AddUpdateUser from "@/components/Dashboard/Modals/AddUpdateUser";
 import UserManagementTable from "@/components/Dashboard/Tables/UserManagementTable";
 import DashboardHeader from "@/components/Dashboard/DashboardHeader";
 import { apiFetchDashboard } from "@/lib/redux/api/apiFetch";
-import { User } from "@/types/Dashboard/types";
+import { User, UserFilters } from "@/types/Dashboard/types";
 
 
 
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState(false);
+  const [status, setStatus] = useState(null);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [totalUsers, setTotalUsers] = useState(10);
-  const [isEdit,setIsEdit] = useState('');
-  const data = useMemo(
-    () => users?.filter((u: User) => (!status || u.status === status) && `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase())),
-    [users, q, status],
-  );
+  const [isEdit, setIsEdit] = useState<User>();
+  const [filter, setFilter] = useState<UserFilters>({
+    name: "",
+    email: ""
+  })
   const setUserStatus = (key: string, s: User["status"]) => setUsers((p) => p.map((u) => (u.key === key ? { ...u, status: s } : u)));
   const fetchUsers = async () => {
     try {
       const params = new URLSearchParams();
-      if (q) params.append("fullName", q);
-      params.append("page", String(page));
-      params.append("limit", String(limit));
-      const res = await apiFetchDashboard(
-        `/api/v1/dashboard/user-management/get-all-users?${params.toString()}`,
+      if (status !== null) {
+        params.append("status", String(status));
+      }
+      params.append("email", String(filter.email))
+      params.append('name', filter.name)
+      params.append('page', String(page))
+      params.append("limit", String(limit))
+      let res = await apiFetchDashboard(
+        `/api/v1/dashboard/user-management/get-all-users?${params}`,
         {}
       );
       const result = await res.json();
-      setTotalUsers(result?.pagination?.totalUsers || 0)
+      setTotalUsers(result?.pagination?.total || 0)
+      console.log(result?.pagination?.total, 'fasdlfkjashldfkjashd')
       const formattedUsers: User[] = result?.data?.map((element: any) => ({
+        roleId: element?.roles?._id,
         key: element?._id,
         name: element?.fullName,
         email: element.email,
@@ -50,21 +55,15 @@ export default function UsersPage() {
     }
   };
 
-  const fetchRoles = async () => {
-    try {
-      const res = await apiFetchDashboard("/api/v1/role/get-all-roles", {})
-    } catch (e: any) {
-      console.log(e);
-    }
-  }
-  const handleEdit = () => {
-
+  const handleEdit = (data: any) => {
+    setOpen(true);
+    console.log(data, 'fasldjfhasldfkjhadljk')
+    setIsEdit(data)
   }
   useEffect(() => {
     fetchUsers();
-    fetchRoles();
-  }, [q, status, page, limit])
-
+  }, [status, page, limit, filter.name, filter.email])
+  console.log(isEdit, 'fasdlfahsdlfkasdhkjflaksdjh')
   return (
     <div className="mx-auto max-w-7xl">
       <DashboardHeader setOpen={setOpen} />
@@ -78,14 +77,14 @@ export default function UsersPage() {
         users={users}
         setUsers={setUsers}
         setStatus={setStatus}
-        data={data}
-        q={q}
-        setQ={setQ}
         limit={limit}
-        edit = {isEdit}
-        setEdit = {setIsEdit}
+        handleEdit={handleEdit}
+        filter={filter}
+        setFilter={setFilter}
       />
       <AddUpdateUser
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
         form={form}
         open={open}
         setOpen={setOpen}
