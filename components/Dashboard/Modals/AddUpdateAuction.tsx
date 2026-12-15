@@ -16,7 +16,7 @@ import { apiFetchDashboard } from '@/lib/redux/api/apiFetch'
 import { UploadOutlined } from "@ant-design/icons";
 import { toast } from "@/lib/toast";
 import { Auction } from "@/types/Dashboard/types"
-
+import type { UploadFile } from "antd";
 
 interface AuctionFormValues {
     title: string;
@@ -37,14 +37,17 @@ const validationSchema = Yup.object({
     endDate: Yup.string().required("End date is required"),
     createdBy: Yup.string().required("Please select a creator"),
     categoryId: Yup.string().required("Please select a category"),
-    thumbnail: Yup.mixed().required("Thumbnail is required")
+    // thumbnail: Yup.mixed().required("Thumbnail is required")
 });
 
 const AddUpdateAuction = (
-    { isEdit, setIsEdit, user, open, setOpen }
+    { setRefresh, isEdit, setIsEdit, user, open, setOpen }
         :
-        { isEdit: Auction | undefined, setIsEdit: (d: Auction) => void; user: string | undefined, open: boolean, setOpen: (d: boolean) => void; }) => {
+        { setRefresh: React.Dispatch<React.SetStateAction<number>>; isEdit: Auction | undefined, setIsEdit: (d: Auction) => void; user: string | undefined, open: boolean, setOpen: (d: boolean) => void; }) => {
     const [categories, setCategories] = React.useState([])
+    const [fileList, setFileList] = React.useState<UploadFile[]>([]);
+    
+
     const formik = useFormik<AuctionFormValues>({
         initialValues: {
             title: isEdit?.title ? isEdit?.title : "",
@@ -54,7 +57,8 @@ const AddUpdateAuction = (
             endDate: isEdit?.endDate ? isEdit?.endDate : "",
             createdBy: user || "",
             categoryId: isEdit?.categoryId ? isEdit?.categoryId : "",
-            thumbnail: null
+            thumbnail: null,
+
         },
         enableReinitialize: true,
         validationSchema,
@@ -71,6 +75,8 @@ const AddUpdateAuction = (
 
             if (values.thumbnail) {
                 formData.append("thumbnail", values.thumbnail);
+            } else {
+                formData.append("thumbnail", isEdit ? isEdit?.thumbnailUrl : "")
             }
 
             try {
@@ -85,11 +91,9 @@ const AddUpdateAuction = (
                         method: "POST",
                         body: formData,
                     })
-
                 }
 
                 const result = await res.json();
-                console.log(result, 'f3asd21f32asd1f3')
                 if (!res.ok) {
                     throw {
                         response: {
@@ -98,29 +102,35 @@ const AddUpdateAuction = (
                     }
                 }
                 if (result?.success) {
-                    toast.success("Auction created successfully.")
+                    toast.success(result?.message || "Successfull.")
+                    setOpen(false);
+                    resetForm();
+                    setRefresh((previous: number) => previous + 1);
+
                 }
             } catch (e: any) {
                 console.log(e);
-                // if (e?.response?.data?.error) {
-                //     setErrors({
-                //         title: e?.response?.data?.error?.title || "",
-                //         description: e?.response?.data?.error?.description || "",
-                //         auctionNumber: e?.response?.data?.error?.auctionNumber || "",
-                //         startDate: e?.response?.data?.error?.startDate || "",
-                //         endDate: e?.response?.data?.error?.endDate || "",
-                //         createdBy: e?.response?.data?.error?.createdBy || "",
-                //         categoryId: e?.response?.data?.error?.categoryId || "",
-                //     })
-                // }
+                if (e?.response?.data?.error) {
+                    setErrors({
+                        title: e?.response?.data?.error?.title || "",
+                        description: e?.response?.data?.error?.description || "",
+                        auctionNumber: e?.response?.data?.error?.auctionNumber || "",
+                        startDate: e?.response?.data?.error?.startDate || "",
+                        endDate: e?.response?.data?.error?.endDate || "",
+                        createdBy: e?.response?.data?.error?.createdBy || "",
+                        categoryId: e?.response?.data?.error?.categoryId || "",
+                    })
+                }
                 toast.error(e?.response?.data?.message || "Somethng went wrong.")
             }
         }
     });
     console.log(isEdit, 'fasdlfjashdlfkjshaldfjsklda')
     const fetchCategories = async () => {
+        
+
         try {
-            const res = await apiFetchDashboard("/api/v1/lot-categories/get-all-auction-lot-categories", {});
+            const res = await apiFetchDashboard(`/api/v1/lot-categories/get-all-auction-lot-categories`, {});
             const result = await res.json();
             console.log(result, 'fasdlfjashldfjksha')
             setCategories(result?.data);
@@ -131,6 +141,20 @@ const AddUpdateAuction = (
     useEffect(() => {
         fetchCategories();
     }, [])
+    useEffect(() => {
+        if (isEdit?.thumbnailUrl) {
+            setFileList([
+                {
+                    uid: "-1",
+                    name: "Current thumbnail",
+                    status: "done",
+                    url: isEdit.thumbnailUrl,
+                }
+            ]);
+        } else {
+            setFileList([]);
+        }
+    }, [isEdit?.thumbnailUrl])
     console.log(formik.values, '1f33as2d1f3a2s1d3')
     return (
         <Modal
@@ -163,8 +187,12 @@ const AddUpdateAuction = (
                     <Upload
                         accept="image/*"
                         maxCount={1}
+                        listType="picture"
+                        fileList={fileList}
                         beforeUpload={() => false}
                         onChange={({ fileList }) => {
+                            setFileList(fileList);
+
                             const file = fileList[0];
 
                             formik.setFieldValue(
@@ -173,12 +201,12 @@ const AddUpdateAuction = (
                             );
                         }}
                         onRemove={() => {
+                            setFileList([]);
                             formik.setFieldValue("thumbnail", null);
                             return true;
                         }}
-                    // onBlur={() => formik.setFieldTouched("thumbnail", true)}
                     >
-                        {!formik.values.thumbnail && (
+                        {fileList.length === 0 && (
                             <Button icon={<UploadOutlined />}>
                                 Choose thumbnail
                             </Button>

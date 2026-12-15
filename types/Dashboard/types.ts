@@ -34,5 +34,6 @@ export interface Auction {
   title: string, 
   _id: string,
   category:string,
-  createdById:string
+  createdById:string,
+  thumbnailUrl:string,
 }

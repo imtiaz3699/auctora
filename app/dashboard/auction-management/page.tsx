@@ -18,10 +18,19 @@ function AuctionManagement() {
     const [limit, setLimit] = useState(10);
     const [total, setTotal] = useState(0);
     const [isEdit, setIsEdit] = useState<Auction>();
+    const [refresh, setRefresh] = useState<number>(1);
+    const [filter, setFilter] = React.useState({
+        title: "",
+        auctionNumber: "",
+        status: ""
+    });
     const fetchAuction = async () => {
         const params = new URLSearchParams();
         params.append("page", String(page));
         params.append("limit", String(limit))
+        params.append("title", filter?.title)
+        params.append("auctionNumber", filter?.auctionNumber)
+        params.append("status", filter?.status)
         try {
             const res = await apiFetchDashboard(`/api/v1/auction/get-all-auction?${params}`, {});
             const result = await res.json();
@@ -40,6 +49,7 @@ function AuctionManagement() {
                 title: element?.title,
                 category: element?.categoryId?.name,
                 _id: element?._id,
+                thumbnailUrl: element?.thumbnailUrl
             }))
             setTotal(result?.pagination?.totalAuctions | 0)
             setAuctions(formattedAuctions);
@@ -86,14 +96,16 @@ function AuctionManagement() {
             title: obj.title,
             _id: obj._id,
             category: obj.category,
-            createdById: obj.createdById
+            createdById: obj.createdById,
+            thumbnailUrl: obj.thumbnailUrl,
         })
         setOpen(true);
     }
     useEffect(() => {
         fetchAuction();
-    }, [page, limit])
-    console.log(auctions, 'fasdlfjhasldk')
+    }, [page, limit, refresh, filter.title, filter.auctionNumber, filter.status])
+
+
 
     return (
         <div className='mx-auto max-w-7xl'>
@@ -104,7 +116,10 @@ function AuctionManagement() {
                 btnText={"Add Auction"}
             />
             <AuctionManagementTable
-            handleEdit={handleEdit}
+                filter={filter}
+                setFilters={setFilter}
+                setRefresh={setRefresh}
+                handleEdit={handleEdit}
                 page={page}
                 limit={limit}
                 setPage={setPage}
@@ -114,6 +129,7 @@ function AuctionManagement() {
                 handleDelete={handleDeleteAuction}
             />
             <AddUpdateAuction
+                setRefresh={setRefresh}
                 isEdit={isEdit}
                 setIsEdit={setIsEdit}
                 open={open}
