@@ -31,9 +31,14 @@ export interface Auction {
   startDate: string,
   status: string,
   thumbnail: string,
-  title: string, 
+  title: string,
   _id: string,
-  category:string,
-  createdById:string,
-  thumbnailUrl:string,
+  category: string,
+  createdById: string,
+  thumbnailUrl: string,
+}
+export interface Category {
+  name: string,
+  description: string,
+  _id:string,
 }

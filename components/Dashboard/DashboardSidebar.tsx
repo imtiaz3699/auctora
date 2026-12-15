@@ -6,17 +6,44 @@ import Link from 'next/link';
 import {
     BellOutlined, DashboardOutlined, DollarOutlined, FileTextOutlined, HeartOutlined,
     SettingOutlined, ShopOutlined, TagsOutlined, TeamOutlined, ThunderboltOutlined,
-    CustomerServiceOutlined, ShoppingOutlined, SwapOutlined ,UserSwitchOutlined 
+    CustomerServiceOutlined, ShoppingOutlined, SwapOutlined, UserSwitchOutlined, AppstoreOutlined,
+    InboxOutlined
 } from "@ant-design/icons";
 function DashboardSidebar({ collapsed, setCollapsed }: { collapsed: boolean, setCollapsed: any }) {
     const items = [
         { key: "/dashboard", icon: <DashboardOutlined />, label: <Link href="/dashboard">Dashboard</Link> },
         {
             type: "group" as const, label: "Auctions", children: [
-                { key: "/dashboard/auction-management", icon: <ThunderboltOutlined />, label: <Link href="/dashboard/auction-management">All auctions</Link> },
-                { key: "/dashboard/my-bids", icon: <SwapOutlined />, label: <Link href="/dashboard/my-bids">My bids</Link> },
-                { key: "/dashboard/watchlist", icon: <HeartOutlined />, label: <Link href="/dashboard/watchlist">Watchlist</Link> },
-                { key: "/dashboard/categories", icon: <TagsOutlined />, label: <Link href="/dashboard/categories">Categories</Link> },
+                {
+                    key: "/dashboard/auction-management",
+                    icon: <ThunderboltOutlined />,
+                    label: <Link href="/dashboard/auction-management">All auctions</Link>
+                },
+                {
+                    key: "/dashboard/lot-management",
+                    icon: <AppstoreOutlined />,
+                    label: <Link href="/dashboard/lot-management">All Lots</Link>
+                },
+                {
+                    key: "/dashboard/category-management",
+                    icon: <InboxOutlined />,
+                    label: <Link href="/dashboard/category-management">Category Management</Link>
+                },
+                {
+                    key: "/dashboard/my-bids",
+                    icon: <SwapOutlined />,
+                    label: <Link href="/dashboard/my-bids">My bids</Link>
+                },
+                {
+                    key: "/dashboard/watchlist",
+                    icon: <HeartOutlined />, label:
+                        <Link href="/dashboard/watchlist">Watchlist</Link>
+                },
+                {
+                    key: "/dashboard/categories",
+                    icon: <TagsOutlined />,
+                    label: <Link href="/dashboard/categories">Categories</Link>
+                },
             ],
         },
         {
