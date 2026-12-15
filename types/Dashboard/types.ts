@@ -42,3 +42,15 @@ export interface Category {
   description: string,
   _id:string,
 }
+
+export interface Lot {
+  auctionId:string, 
+  lotNumber:string, 
+  title:string, 
+  description:string, 
+  brand:string, 
+  model:string, 
+  startingPrice:string, 
+  currentBid:string, 
+  minimumBidIncrement:string,
+}

@@ -12,6 +12,7 @@ const config: Config = {
         bid: { DEFAULT: "#16845B", hover: "#11734E" },
         danger: { DEFAULT: "#C44747", hover: "#A93636" },
         ink: { DEFAULT: "#172235", 2: "#263449", body: "#4B5563", muted: "#89909B" },
+        
       },
       fontFamily: {
         serif: ["var(--font-playfair)", "Georgia", "serif"],
