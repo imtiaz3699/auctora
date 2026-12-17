@@ -125,7 +125,6 @@ const AddUpdateAuction = (
             }
         }
     });
-    console.log(isEdit, 'fasdlfjashdlfkjshaldfjsklda')
     const fetchCategories = async () => {
         
 
@@ -155,7 +154,7 @@ const AddUpdateAuction = (
             setFileList([]);
         }
     }, [isEdit?.thumbnailUrl])
-    console.log(formik.values, '1f33as2d1f3a2s1d3')
+
     return (
         <Modal
             title={`${isEdit?._id ? "Update Auction" : "Add Auction"}`}

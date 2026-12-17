@@ -40,17 +40,37 @@ export interface Auction {
 export interface Category {
   name: string,
   description: string,
-  _id:string,
+  _id: string,
 }
 
 export interface Lot {
-  auctionId:string, 
-  lotNumber:string, 
-  title:string, 
-  description:string, 
-  brand:string, 
-  model:string, 
-  startingPrice:string, 
-  currentBid:string, 
-  minimumBidIncrement:string,
+  lotNumber: string,
+  title: string,
+  description: string,
+  brand: string,
+  model: string,
+  startingPrice: string,
+  currentBid: string,
+  minimumBidIncrement: string,
+  _id: string,
+}
+
+export interface LotFilters {
+  page: number,
+  limit: number,
+  total: number,
+  title: string,
+  auction: string,
+  lotNumber: string,
+}
+
+export interface LotFormValues {
+  lotNumber: string
+  title: string,
+  description: string,
+  brand: string,
+  model: string,
+  startingPrice: string,
+  currentBid: string,
+  minimumBidIncrement: string
 }
